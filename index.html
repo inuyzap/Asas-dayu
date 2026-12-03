@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan ASAS Fisika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, jelas, seperti pengawas ujian yang ramah.
+   IDEA: lembar jawaban komputer (LJK) — garis merah, bulatan pensil 2B.
+   PICTURE: grid bulatan LJK sebagai penanda soal; SVG sederhana untuk alat & sistem.
+   COLOUR and TYPE: kertas putih, tinta merah LJK, grafit; Archivo + Atkinson Hyperlegible.
+   LAYOUT: satu kolom ramah HP, tombol besar di bawah, maks 720px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--paper:light-dark(#fff6f6,#1d1718);--ink:light-dark(#1b1b1b,#ececec);
+--muted:light-dark(#5f5f5f,#a8a8a8);--red:light-dark(#c8102e,#ff6b7a);--redsoft:light-dark(#fde3e6,#3a1d22);
+--lead:light-dark(#2b2b2b,#e6e6e6);--line:light-dark(#efc4ca,#4a2c31);--ok:light-dark(#0b7a43,#4fd18b);--oksoft:light-dark(#dcf3e6,#123222);
+--warn:light-dark(#8a5a00,#f2c14e);--warnsoft:light-dark(#fff1d1,#3a2e10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,8vw,44px);font-weight:800}h2{font-size:22px}h3{font-size:18px}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+header.top{display:flex;align-items:center;gap:10px;padding:10px max(4vw,16px);border-bottom:2px solid var(--red);background:var(--bg);position:sticky;top:0;z-index:5}
+header.top b{font-family:Archivo,sans-serif;font-size:16px;flex:1}
+header.top .tm{font-family:Archivo,sans-serif;font-size:18px;font-variant-numeric:tabular-nums;color:var(--red);white-space:nowrap}
+button,select,textarea{font:inherit;color:inherit}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.btn:focus-visible,.opt:focus-visible,.cell:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.icon{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.sheet{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;
+ background-image:repeating-linear-gradient(var(--paper) 0 31px,var(--line) 31px 32px)}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;background:var(--bg)}
+.lbl{font-size:14px;color:var(--muted);margin:16px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.chip[aria-pressed=true]{border-color:var(--red);background:var(--redsoft);color:var(--red)}
+.chip:disabled{opacity:.35;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:Archivo,sans-serif;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+ul.mat{padding-left:20px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:10px 0}
+.cell{height:40px;border-radius:50%;border:2px solid var(--red);background:var(--bg);color:var(--red);font-weight:700;font-size:14px;cursor:pointer;padding:0}
+.cell.done{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.cell.cur{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--red)}
+.cell.flag{border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--red);vertical-align:-2px;margin-right:4px}
+.legend i.d{background:var(--lead);border-color:var(--lead)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:8px}
+.tag{padding:2px 10px;border-radius:999px;background:var(--redsoft);color:var(--red);font-weight:700}
+.tag.g{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:400}
+.stim{border-left:4px solid var(--red);padding:8px 12px;margin:0 0 12px;background:var(--paper);border-radius:0 10px 10px 0}
+.q{font-size:18px}
+.fig{margin:10px 0;text-align:center}.fig svg{width:100%;max-width:460px;height:auto}
+.fig svg text{font:13px "Atkinson Hyperlegible",sans-serif;fill:var(--ink)}
+.f-ink{stroke:var(--ink);fill:none}.f-red{stroke:var(--red);fill:none}.f-fill{fill:var(--redsoft);stroke:var(--red)}
+.f-fill2{fill:var(--paper);stroke:var(--ink)}.f-solid{fill:var(--red)}.f-mut{stroke:var(--muted);fill:none}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.opt .b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;font-weight:700;color:var(--red);font-size:14px}
+.opt[aria-checked=true]{border-color:var(--lead)}
+.opt[aria-checked=true] .b{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.opt.ok{border-color:var(--ok);background:var(--oksoft)}.opt.no{border-color:var(--red);background:var(--redsoft)}
+textarea{width:100%;min-height:160px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px;line-height:1.5}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:10px max(4vw,16px) max(10px,env(safe-area-inset-bottom));z-index:5}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.nav .btn{padding:10px 8px;font-size:15px;white-space:nowrap}.nav .mid{font-size:14px;color:var(--muted);text-align:center;white-space:nowrap}
+.score{display:flex;align-items:center;gap:18px;margin:10px 0}
+.ring{width:132px;height:132px;flex:none}
+.ring text{font-family:Archivo,sans-serif;fill:var(--ink)}
+.bar{height:12px;border-radius:6px;background:var(--redsoft);overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--red)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.steps{margin:6px 0 0;padding-left:22px}.steps li{margin:4px 0}
+.ans{font-size:15px;padding:8px 12px;border-radius:10px;margin:6px 0}
+.ans.ok{background:var(--oksoft)}.ans.no{background:var(--redsoft)}.ans.em{background:var(--warnsoft)}
+.note{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--warnsoft);color:var(--ink);margin:8px 0}
+.hist{width:100%;border-collapse:collapse;font-size:15px}.hist td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.hist td:last-child{text-align:right;font-weight:700}
+.err{font-size:14px;color:var(--red)}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:20px;z-index:10}
+.modal.on{display:grid}.modal .card{max-width:420px;width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions .btn{flex:1 1 140px}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:20px 16px 40px}
+.hide{display:none!important}
+sub,sup{font-size:.72em;line-height:0}
+@media (prefers-reduced-motion:no-preference){.screen{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <b id="ttl">ASAS Fisika · SMAN 2 Indramayu</b>
+  <span class="tm hide" id="timer" aria-live="off">90:00</span>
+  <button class="icon" id="theme" aria-label="Ganti mode terang/gelap" title="Mode terang/gelap">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+  </button>
+</header>
+<main class="wrap" id="app"></main>
+<div class="nav hide" id="nav"><div class="in">
+  <button class="btn ghost" id="prev">‹ Sebelumnya</button>
+  <span class="mid" id="pos">1/23</span>
+  <button class="btn pri" id="next">Berikutnya ›</button>
+</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="mbody"></div></div>
+<footer>© 2026 Kak Nur Khalimah · Latihan ASAS Fisika SMAN 2 Indramayu</footer>
+
+<!-- ===================== DATA SOAL =====================
+  Tambah paket baru cukup dengan menambah objek ke BANK.
+  Kunci: id unik = kelas-semester-tipe. Tiap soal: materi, level, teks (q),
+  opsi (PG), kunci (key = indeks opsi, 0 = A), pembahasan (bahas: langkah).
+  Essay: q, kunci (teks), bahas (langkah). stim/fig opsional.
+========================================================== -->
+<script>
+const FIG={};
+FIG.balok=(m,F)=>{const w=[70,80,90],x0=[20,130,250];let s='<svg viewBox="0 0 420 120" role="img" aria-label="Tiga balok dihubungkan tali ditarik gaya F ke kanan">';
+s+='<line x1="10" y1="96" x2="410" y2="96" class="f-ink" stroke-width="2"/>';
+for(let i=0;i<10;i++)s+=`<line x1="${20+i*40}" y1="96" x2="${10+i*40}" y2="106" class="f-mut"/>`;
+const h=[44,52,60];
+for(let i=0;i<3;i++){const y=96-h[i];s+=`<rect x="${x0[i]}" y="${y}" width="${w[i]}" height="${h[i]}" rx="4" class="f-fill" stroke-width="2"/><text x="${x0[i]+w[i]/2}" y="${y+h[i]/2+5}" text-anchor="middle">m<tspan dy="4" font-size="10">${i+1}</tspan><tspan dy="-4"> = ${m[i]} kg</tspan></text>`;}
+s+=`<line x1="90" y1="74" x2="130" y2="74" class="f-ink" stroke-width="2"/><text x="110" y="66" text-anchor="middle">T<tspan dy="4" font-size="10">1</tspan></text>`;
+s+=`<line x1="210" y1="70" x2="250" y2="70" class="f-ink" stroke-width="2"/><text x="230" y="62" text-anchor="middle">T<tspan dy="4" font-size="10">2</tspan></text>`;
+s+=`<line x1="340" y1="66" x2="398" y2="66" class="f-red" stroke-width="3"/><path d="M398 60 L410 66 L398 72z" class="f-solid"/><text x="372" y="56" text-anchor="middle">F = ${F} N</text>`;
+s+='<text x="210" y="118" text-anchor="middle" font-size="11">lantai licin</text></svg>';return s};
+FIG.roda=(a,b,c)=>{return `<svg viewBox="0 0 400 200" role="img" aria-label="Roda A dan B sepusat, roda B dihubungkan sabuk ke roda C">
+<line x1="104.1" y1="31.7" x2="284.7" y2="70.6" class="f-ink" stroke-width="3"/><line x1="104.1" y1="148.3" x2="284.7" y2="109.4" class="f-ink" stroke-width="3"/>
+<circle cx="90" cy="90" r="60" class="f-fill2" stroke-width="2"/><circle cx="90" cy="90" r="40" class="f-fill" stroke-width="2"/>
+<circle cx="280" cy="90" r="20" class="f-fill" stroke-width="2"/><circle cx="90" cy="90" r="4" class="f-solid"/><circle cx="280" cy="90" r="3" class="f-solid"/>
+<line x1="90" y1="90" x2="130" y2="90" class="f-red" stroke-width="2"/><text x="110" y="84" text-anchor="middle" font-size="11">R<tspan dy="3" font-size="9">A</tspan></text>
+<line x1="90" y1="90" x2="47.6" y2="132.4" class="f-ink" stroke-width="1.5"/><text x="58" y="126" font-size="11">R<tspan dy="3" font-size="9">B</tspan></text>
+<text x="90" y="178" text-anchor="middle">A (${a} cm) &amp; B (${b} cm) sepusat</text>
+<text x="280" y="135" text-anchor="middle">Roda C (${c} cm)</text><text x="200" y="40" text-anchor="middle" font-size="12">sabuk</text></svg>`};
+FIG.sorong=()=>{let s='<svg viewBox="0 0 300 130" role="img" aria-label="Skala jangka sorong: skala utama 2,3 cm, garis nonius ke-7 berimpit">';
+s+='<rect x="20" y="20" width="260" height="44" rx="3" class="f-fill2"/><rect x="80" y="64" width="170" height="40" rx="3" class="f-fill"/>';
+for(let mm=20;mm<=35;mm++){const x=30+(mm-20)*16,L=mm%10===0?20:mm%5===0?15:10;s+=`<line x1="${x}" y1="64" x2="${x}" y2="${64-L}" class="f-ink"/>`;if(mm%10===0)s+=`<text x="${x}" y="36" text-anchor="middle">${mm/10}</text>`;}
+for(let k=0;k<=10;k++){const x=89.2+14.4*k,L=k%5===0?18:11;s+=`<line x1="${x}" y1="64" x2="${x}" y2="${64+L}" class="${k===7?'f-red':'f-ink'}" stroke-width="${k===7?2.5:1}"/>`;if(k%5===0)s+=`<text x="${x}" y="98" text-anchor="middle" font-size="11">${k}</text>`;}
+s+='<text x="150" y="124" text-anchor="middle" font-size="11">skala utama (cm) di atas · skala nonius di bawah</text></svg>';return s};
+FIG.kubus='<svg viewBox="0 0 200 150" role="img" aria-label="Kubus dengan rusuk 2,5 m"><path d="M50 50 L120 50 L120 120 L50 120z" class="f-fill" stroke-width="2"/><path d="M50 50 L80 25 L150 25 L120 50z M120 50 L150 25 L150 95 L120 120z" class="f-fill2" stroke-width="2"/><text x="85" y="138" text-anchor="middle">s = 2,5 m</text></svg>';
+
+const BANK=[
+/* ---------------- KELAS X · GANJIL · TIPE 1 ---------------- */
+{id:"X-ganjil-1",kelas:"X",semester:"Ganjil",tipe:"Tipe 1",durasi:90,
+judul:"Latihan ASAS Fisika Kelas X – Tipe 1",
+pg:[
+{materi:"Satuan dan konversi",level:"Sedang",q:"Spesifikasi sebuah buku menyebutkan tebalnya 0,04 m. Seorang siswa mengukur tebal buku tersebut dengan mistar dan memperoleh 38 mm. Pernyataan yang paling tepat adalah …",
+opt:["Hasil ukur = 0,038 m, buku 2 mm lebih tipis dari spesifikasi","Hasil ukur = 0,38 m, buku lebih tebal dari spesifikasi","Hasil ukur = 0,0038 m, buku 36 mm lebih tipis dari spesifikasi","Hasil ukur = 0,038 m, buku 2 mm lebih tebal dari spesifikasi","Hasil ukur = 3,8 m, keduanya tidak dapat dibandingkan"],key:0,
+bahas:["1 mm = 10<sup>−3</sup> m, sehingga 38 mm = 38 × 10<sup>−3</sup> m = 0,038 m.","Spesifikasi 0,04 m = 40 mm.","Selisih: 40 mm − 38 mm = 2 mm, jadi buku 2 mm lebih tipis dari spesifikasi."]},
+{materi:"Satuan dan konversi",level:"Sedang",q:"Panjang sebuah papan tulis kecil hasil pengukuran adalah 375 mm. Jika dinyatakan dalam mikrometer (µm) dan kilometer (km), pasangan yang benar adalah …",
+opt:["3,75 × 10<sup>5</sup> µm dan 3,75 × 10<sup>−4</sup> km","3,75 × 10<sup>2</sup> µm dan 3,75 × 10<sup>−4</sup> km","3,75 × 10<sup>5</sup> µm dan 3,75 × 10<sup>−6</sup> km","3,75 × 10<sup>−4</sup> µm dan 3,75 × 10<sup>5</sup> km","3,75 × 10<sup>4</sup> µm dan 3,75 × 10<sup>−3</sup> km"],key:0,
+bahas:["375 mm = 0,375 m.","1 m = 10<sup>6</sup> µm → 0,375 m = 3,75 × 10<sup>5</sup> µm.","1 m = 10<sup>−3</sup> km → 0,375 m = 3,75 × 10<sup>−4</sup> km."]},
+{materi:"Pengukuran dan ketelitian",level:"Sedang",q:"Panjang sebuah pensil diukur tiga kali dengan mistar: 12,4 cm; 12,6 cm; dan 12,5 cm. Kesimpulan yang paling tepat adalah …",
+opt:["Rata-rata 12,5 cm; perbedaan terjadi karena kesalahan acak seperti paralaks dan posisi mata yang berubah","Rata-rata 12,5 cm; mistar rusak sehingga semua hasil pasti salah","Rata-rata 12,6 cm; perbedaan terjadi karena kesalahan acak","Rata-rata 37,5 cm; perbedaan terjadi karena kesalahan sistematis","Hasil terkecil 12,4 cm paling benar karena paling teliti"],key:0,
+bahas:["Rata-rata = (12,4 + 12,6 + 12,5) ÷ 3 = 37,5 ÷ 3 = 12,5 cm.","Selisih kecil yang naik-turun (bukan selalu lebih besar/kecil) menunjukkan kesalahan acak: sudut pandang mata (paralaks), penempatan titik nol, atau ujung pensil yang tidak rata.","37,5 cm adalah jumlah, bukan rata-rata; hasil terkecil tidak otomatis paling benar."]},
+{materi:"Pengukuran dan ketelitian",level:"Sulit",q:"Seorang siswa ingin mengukur diameter koin (± 2,3 cm) dengan ketelitian setinggi mungkin. Strategi yang paling tepat adalah …",
+opt:["Menggunakan jangka sorong, membaca skala tegak lurus, mengulang beberapa kali, lalu merata-ratakan","Menggunakan mistar dan mengukur satu kali dengan cepat","Menggunakan mistar lalu membulatkan hasilnya ke cm terdekat","Mengubah satuan hasil ukur mistar menjadi mm agar lebih teliti","Mengukur dari sudut miring agar skala terlihat lebih jelas"],key:0,
+bahas:["Ketelitian ditentukan oleh skala terkecil alat: mistar 0,1 cm, jangka sorong 0,01 cm.","Membaca tegak lurus mencegah kesalahan paralaks; pengulangan dan rata-rata memperkecil kesalahan acak.","Mengganti satuan tidak menambah ketelitian; membulatkan justru mengurangi ketelitian."]},
+{materi:"Analisis data pengukuran",level:"Sulit",q:"Empat kelompok menimbang benda yang sama dan memperoleh: 3,1 g; 3,3 g; 3,2 g; dan 6,4 g. Evaluasi yang paling tepat adalah …",
+opt:["Data 6,4 g menyimpang jauh sehingga perlu diperiksa ulang; nilai terbaik sekitar 3,2 g","Semua data konsisten; nilai terbaik adalah rata-rata keempatnya, yaitu 4,0 g","Data 3,1 g yang salah karena paling kecil","Nilai terbaik 6,4 g karena paling besar dan paling teliti","Data tidak dapat dievaluasi karena alat ukur tidak disebutkan"],key:0,
+bahas:["Tiga data (3,1; 3,3; 3,2 g) berdekatan, sedangkan 6,4 g hampir dua kali lipat → data menyimpang (pencilan).","Rata-rata tanpa data menyimpang: (3,1 + 3,3 + 3,2) ÷ 3 = 9,6 ÷ 3 = 3,2 g.","Rata-rata keempatnya (16,0 ÷ 4 = 4,0 g) tertarik oleh pencilan sehingga tidak mewakili."]},
+{materi:"Analisis data pengukuran",level:"Sulit",q:"Neraca digital menunjukkan 0,3 g saat belum diberi beban. Seorang siswa lalu menimbang sebuah cincin dan terbaca 2,5 g tanpa mengoreksi neraca. Analisis yang tepat adalah …",
+opt:["Terjadi kesalahan sistematis (titik nol); massa sebenarnya 2,2 g dan neraca perlu dikalibrasi","Terjadi kesalahan acak; massa sebenarnya 2,8 g","Tidak ada kesalahan karena neraca digital selalu tepat","Terjadi kesalahan paralaks; massa sebenarnya 2,5 g","Terjadi kesalahan sistematis; massa sebenarnya 2,8 g"],key:0,
+bahas:["Neraca yang tidak menunjukkan nol saat kosong memiliki kesalahan titik nol → kesalahan sistematis (selalu bergeser ke arah yang sama).","Koreksi: 2,5 g − 0,3 g = 2,2 g.","Rekomendasi: tekan tombol tare/zero (kalibrasi) sebelum menimbang."]},
+{materi:"Dimensi besaran",level:"Sedang",q:"Seorang siswa menuliskan dimensi: (1) luas = [L]<sup>2</sup>; (2) volume = [L]<sup>3</sup>; (3) percepatan = [L][T]<sup>−1</sup>; (4) gaya = [M][L][T]<sup>−2</sup>. Yang benar adalah …",
+opt:["(1), (2), dan (4)","(1), (2), dan (3)","(1) dan (3)","(2) dan (4)","(1), (2), (3), dan (4)"],key:0,
+bahas:["Luas = panjang × lebar → [L]<sup>2</sup> ✔; volume → [L]<sup>3</sup> ✔.","Percepatan = kecepatan/waktu = [L][T]<sup>−1</sup>/[T] = [L][T]<sup>−2</sup>, jadi (3) salah ([L][T]<sup>−1</sup> adalah kecepatan).","Gaya = m·a = [M][L][T]<sup>−2</sup> ✔."]},
+{materi:"Dimensi besaran",level:"Sulit",q:"Daya (P) didefinisikan sebagai hasil kali gaya dan kecepatan. Dimensi daya adalah …",
+opt:["[M][L]<sup>2</sup>[T]<sup>−3</sup>","[M][L][T]<sup>−2</sup>","[M][L]<sup>2</sup>[T]<sup>−2</sup>","[M][L]<sup>2</sup>[T]<sup>−1</sup>","[M][L][T]<sup>−3</sup>"],key:0,
+bahas:["Gaya = [M][L][T]<sup>−2</sup>; kecepatan = [L][T]<sup>−1</sup>.","P = [M][L][T]<sup>−2</sup> × [L][T]<sup>−1</sup> = [M][L]<sup>2</sup>[T]<sup>−3</sup>."]},
+{materi:"Dimensi besaran",level:"Sulit",q:"Pasangan besaran berikut yang memiliki dimensi sama adalah …",
+opt:["Momentum (m·v) dan impuls (F·t)","Gaya dan energi","Kecepatan dan percepatan","Luas dan volume","Massa dan gaya berat"],key:0,
+bahas:["Momentum: [M][L][T]<sup>−1</sup>.","Impuls: [M][L][T]<sup>−2</sup> × [T] = [M][L][T]<sup>−1</sup> → sama.","Gaya [M][L][T]<sup>−2</sup> ≠ energi [M][L]<sup>2</sup>[T]<sup>−2</sup>; massa [M] ≠ berat [M][L][T]<sup>−2</sup>."]},
+{materi:"Notasi ilmiah",level:"Sedang",q:"Perhatikan penulisan notasi ilmiah berikut: (1) 6.400.000 = 6,4 × 10<sup>6</sup>; (2) 0,000072 = 7,2 × 10<sup>−5</sup>; (3) 508.000.000 = 5,08 × 10<sup>8</sup>; (4) 0,0039 = 3,9 × 10<sup>−2</sup>. Yang benar adalah …",
+opt:["(1), (2), dan (3)","(1) dan (3)","(2) dan (4)","(4) saja","(1), (2), (3), dan (4)"],key:0,
+bahas:["(1) koma digeser 6 tempat ke kiri → 10<sup>6</sup> ✔.","(2) koma digeser 5 tempat ke kanan → 10<sup>−5</sup> ✔; (3) digeser 8 tempat ke kiri → 10<sup>8</sup> ✔.","(4) 0,0039 → koma digeser 3 tempat ke kanan → 3,9 × 10<sup>−3</sup>, jadi (4) salah."]},
+{materi:"Notasi ilmiah",level:"Sulit",q:"Diameter sebuah sel adalah 0,000045 m. Jika 2.000 sel disusun berjajar tanpa celah, panjang total susunan dalam notasi ilmiah adalah …",
+opt:["9,0 × 10<sup>−2</sup> m","9,0 × 10<sup>−8</sup> m","9,0 × 10<sup>−1</sup> m","4,5 × 10<sup>−2</sup> m","9,0 × 10<sup>2</sup> m"],key:0,
+bahas:["0,000045 m = 4,5 × 10<sup>−5</sup> m; 2.000 = 2 × 10<sup>3</sup>.","Panjang = 4,5 × 10<sup>−5</sup> × 2 × 10<sup>3</sup> = 9,0 × 10<sup>−2</sup> m (= 9 cm)."]},
+{materi:"Angka penting",level:"Sedang",q:"Hasil penjumlahan 12,436 m + 3,2 m sesuai aturan angka penting adalah …",
+opt:["15,6 m","15,636 m","15,64 m","16 m","15,7 m"],key:0,
+bahas:["Jumlah biasa: 12,436 + 3,2 = 15,636 m.","Pada penjumlahan, hasil ditulis dengan jumlah desimal paling sedikit (3,2 → 1 desimal).","15,636 dibulatkan 1 desimal → 15,6 m (angka 3 &lt; 5, dibulatkan ke bawah)."]},
+{materi:"Angka penting",level:"Sulit",q:"Dua siswa menghitung 23,48 cm − 5,2 cm. Siswa A menulis 18,28 cm, siswa B menulis 18,3 cm. Evaluasi yang tepat adalah …",
+opt:["B benar, karena hasil pengurangan mengikuti jumlah desimal paling sedikit (1 desimal)","A benar, karena semua angka hasil hitung harus ditulis","Keduanya benar karena selisihnya sangat kecil","B benar, karena hasil harus memiliki 2 angka penting","Keduanya salah; seharusnya 18 cm"],key:0,
+bahas:["23,48 − 5,2 = 18,28 cm.","Aturan penjumlahan/pengurangan: hasil mengikuti desimal paling sedikit, yaitu 5,2 (1 desimal).","18,28 → 18,3 cm. Jadi B benar (alasan jumlah AP berlaku untuk perkalian/pembagian, bukan pengurangan)."]},
+{materi:"Energi terbarukan",level:"Sulit",q:"Sebuah pulau kecil selama ini memakai pembangkit listrik tenaga diesel (PLTD) dan berencana beralih ke tenaga surya dan angin. Pernyataan yang paling tepat menggambarkan keuntungan sekaligus tantangannya adalah …",
+opt:["Biaya bahan bakar dan emisi berkurang, tetapi pasokan bergantung cuaca sehingga perlu penyimpanan energi dan investasi awal yang besar","Listrik langsung lebih murah dan stabil tanpa perlu baterai sama sekali","Tidak ada tantangan karena matahari dan angin selalu tersedia 24 jam","Emisi meningkat, tetapi biaya bahan bakar berkurang","Keuntungannya hanya estetika, sementara biaya operasional justru naik"],key:0,
+bahas:["Keuntungan: tidak perlu membeli/mengangkut solar dan emisi CO<sub>2</sub> turun.","Tantangan: matahari dan angin berubah-ubah (intermiten) sehingga perlu baterai atau cadangan, serta biaya pemasangan awal tinggi.","Pilihan lain mengabaikan sifat intermiten atau keliru soal emisi."]},
+{materi:"Energi terbarukan",level:"Sulit",q:"Sebuah desa pesisir memiliki siang hari yang cerah, angin kencang pada malam hari, dan sungai kecil yang mengalir sepanjang tahun. Rancangan sistem listrik yang paling andal adalah …",
+opt:["Kombinasi PLTS, PLTB, dan mikrohidro dengan baterai, karena sumbernya saling melengkapi siang dan malam","PLTS saja tanpa baterai karena paling murah","PLTB saja karena angin bertiup di malam hari","Tetap memakai diesel karena energi terbarukan tidak dapat diandalkan","Mikrohidro saja dengan menutup aliran sungai sepenuhnya"],key:0,
+bahas:["PLTS bekerja siang, PLTB kuat malam, mikrohidro stabil sepanjang tahun → saling menutupi kekurangan.","Baterai menyimpan kelebihan energi untuk saat pasokan turun.","Mengandalkan satu sumber saja membuat pasokan terputus saat sumber itu tidak tersedia."]}
+],
+essay:[
+{materi:"Satuan dan konversi",q:"Seorang siswa mengukur panjang sebuah meja menggunakan mistar dan memperoleh hasil 245 mm. Ubahlah hasil pengukuran tersebut ke dalam satuan: (a) meter (m); (b) micrometer (µm), (c) kilometer (km).",
+kunci:"(a) 0,245 m; (b) 2,45 × 10<sup>5</sup> µm (245.000 µm); (c) 2,45 × 10<sup>−4</sup> km (0,000245 km).",
+bahas:["(a) 1 mm = 10<sup>−3</sup> m → 245 mm = 245 × 10<sup>−3</sup> m = 0,245 m.","(b) 1 m = 10<sup>6</sup> µm → 0,245 × 10<sup>6</sup> = 2,45 × 10<sup>5</sup> µm.","(c) 1 m = 10<sup>−3</sup> km → 0,245 × 10<sup>−3</sup> = 2,45 × 10<sup>−4</sup> km."]},
+{materi:"Pengukuran dan ketelitian",q:"Perhatikan hasil pengukuran panjang sebuah benda berikut: pengukuran pertama 2,5 cm, kedua 2,7 cm, dan ketiga 2,6 cm. Analisislah: (a) nilai rata-rata pengukuran, (b) alasan hasil pengukuran dapat berbeda, dan (c) cara meningkatkan ketelitian pengukuran",
+kunci:"(a) 2,6 cm. (b) Kesalahan acak: paralaks, posisi titik nol, keterbatasan skala mistar (0,1 cm), permukaan benda tidak rata. (c) Gunakan alat lebih teliti (jangka sorong), baca tegak lurus, ulangi lebih banyak lalu rata-ratakan.",
+bahas:["(a) x̄ = (2,5 + 2,7 + 2,6) ÷ 3 = 7,8 ÷ 3 = 2,6 cm.","(b) Hasil naik-turun di sekitar nilai rata-rata menandakan kesalahan acak, misalnya mata tidak tegak lurus skala, ujung benda tidak tepat di angka nol, atau skala terkecil mistar hanya 1 mm.","(c) Pakai alat dengan skala lebih kecil, posisikan mata tegak lurus, pastikan titik nol tepat, ulangi pengukuran beberapa kali dan ambil rata-ratanya."]},
+{materi:"Analisis data pengukuran",q:"Dalam sebuah praktikum, siswa memperoleh hasil pengukuran massa suatu benda sebagai berikut: Siswa A 2,2 gram; Siswa B 2,8 gram; Siswa C 2,3 gram; dan Siswa D 5,5 gram. Evaluasilah: (a) apakah seluruh hasil pengukuran dapat dianggap konsisten, (b) hasil pengukuran yang perlu diperiksa kembali, dan (c) alasan serta rekomendasi agar hasil pengukuran lebih akurat",
+kunci:"(a) Tidak konsisten. (b) Hasil siswa D (5,5 g) paling menyimpang; hasil siswa B (2,8 g) juga agak berbeda. (c) Kemungkinan salah baca skala, neraca belum dinolkan, atau ada benda lain ikut tertimbang; kalibrasi neraca, ulangi penimbangan, dan rata-ratakan data yang berdekatan (≈ 2,4 g).",
+bahas:["(a) A, B, C berada di rentang 2,2–2,8 g, sedangkan D = 5,5 g jauh lebih besar → data tidak konsisten.","(b) D perlu diperiksa ulang (pencilan); B juga dapat diperiksa karena berbeda 0,5–0,6 g dari A dan C.","(c) Rekomendasi: nolkan/kalibrasi neraca, gunakan neraca yang sama, ulangi beberapa kali. Rata-rata A, B, C = (2,2 + 2,8 + 2,3) ÷ 3 = 7,3 ÷ 3 ≈ 2,4 g."]},
+{materi:"Dimensi besaran",q:"Tuliskan dimensi dari besaran berikut: (a) luas, (b) volume, (c) kecepatan, (d) percepatan, dan (e) gaya. Gunakan lambang dimensi M, L, dan T.",
+kunci:"(a) [L]<sup>2</sup>; (b) [L]<sup>3</sup>; (c) [L][T]<sup>−1</sup>; (d) [L][T]<sup>−2</sup>; (e) [M][L][T]<sup>−2</sup>.",
+bahas:["Luas = p × l = [L][L] = [L]<sup>2</sup>; volume = p × l × t = [L]<sup>3</sup>.","Kecepatan = jarak/waktu = [L][T]<sup>−1</sup>; percepatan = kecepatan/waktu = [L][T]<sup>−2</sup>.","Gaya = massa × percepatan = [M][L][T]<sup>−2</sup>."]},
+{materi:"Notasi ilmiah",q:"Ubahlah bilangan berikut ke dalam notasi ilmiah: (a) 7.900.000, (b) 0,000045, dan (c) 703.000.000.",
+kunci:"(a) 7,9 × 10<sup>6</sup>; (b) 4,5 × 10<sup>−5</sup>; (c) 7,03 × 10<sup>8</sup>.",
+bahas:["Bentuk notasi ilmiah: a × 10<sup>n</sup> dengan 1 ≤ a &lt; 10.","(a) koma digeser 6 tempat ke kiri → 7,9 × 10<sup>6</sup>.","(b) koma digeser 5 tempat ke kanan → 4,5 × 10<sup>−5</sup>; (c) digeser 8 tempat ke kiri → 7,03 × 10<sup>8</sup>."]},
+{materi:"Angka penting",q:".Hitunglah hasil penjumlahan 55,35 cm + 4,1 cm sesuai aturan angka penting. Tuliskan hasil akhirnya dan alasannya.",
+kunci:"59,5 cm, karena hasil penjumlahan ditulis dengan jumlah desimal paling sedikit (4,1 → 1 desimal).",
+bahas:["Jumlah biasa: 55,35 + 4,1 = 59,45 cm.","Angka desimal paling sedikit dimiliki 4,1 (1 desimal), maka hasil dibulatkan ke 1 desimal.","59,45 → 59,5 cm (angka 5 dibulatkan ke atas)."],
+catatan:"Jika guru memakai aturan pembulatan genap (angka 5 dibulatkan agar angka terakhir genap), hasilnya 59,4 cm."},
+{materi:"Energi terbarukan",q:"Jelaskan keuntungan dan tantangan suatu wilayah ketika mengandalkan tenaga diesel untuk listrik ke energi surya atau angin",
+kunci:"Keuntungan: hemat biaya bahan bakar, tidak bergantung pasokan solar, emisi dan polusi turun, sumber tidak habis. Tantangan: biaya awal tinggi, pasokan bergantung cuaca (intermiten), perlu baterai/cadangan, butuh lahan dan teknisi perawatan.",
+bahas:["Pahami soal: wilayah beralih dari diesel ke tenaga surya/angin.","Keuntungan: matahari dan angin gratis serta terbarukan, mengurangi impor/pengangkutan solar, mengurangi CO<sub>2</sub> dan kebisingan.","Tantangan: matahari tidak ada di malam hari dan angin tidak selalu bertiup sehingga perlu penyimpanan energi; investasi panel, turbin, dan baterai mahal; perlu SDM untuk perawatan."]},
+{materi:"Energi terbarukan",q:"Jelaskan cara mengembangkan satu jenis energi terbarukan saja atau kombinasi beberapa jenis?energi terbarukan ",
+kunci:"Satu jenis: pilih sumber paling melimpah di daerah itu, kaji potensi, bangun bertahap, tambah penyimpanan. Kombinasi (hibrid): gabungkan sumber yang saling melengkapi (mis. surya siang + angin/mikrohidro malam) dengan baterai dan sistem kendali, sehingga pasokan lebih stabil.",
+bahas:["Langkah umum: survei potensi (intensitas matahari, kecepatan angin, aliran air), hitung kebutuhan listrik, pilih teknologi, siapkan pendanaan dan pelatihan warga.","Satu jenis cocok jika satu sumber sangat dominan dan stabil (mis. mikrohidro di daerah sungai).","Kombinasi lebih andal karena kelemahan satu sumber ditutup sumber lain; tambahkan baterai dan pengatur beban."]}
+]},
+/* ---------------- KELAS X · GANJIL · TIPE 2 ---------------- */
+{id:"X-ganjil-2",kelas:"X",semester:"Ganjil",tipe:"Tipe 2",durasi:90,
+judul:"Latihan ASAS Fisika Kelas X – Tipe 2",
+pg:[
+{materi:"Besaran turunan dan massa jenis",level:"Sedang",q:"Sebuah kubus logam memiliki rusuk 10 cm dan massa 2,7 kg. Massa jenis kubus dalam kg/m<sup>3</sup> adalah …",
+opt:["2.700 kg/m<sup>3</sup>","2,7 kg/m<sup>3</sup>","27 kg/m<sup>3</sup>","270 kg/m<sup>3</sup>","27.000 kg/m<sup>3</sup>"],key:0,
+bahas:["Rusuk 10 cm = 0,1 m → V = (0,1)<sup>3</sup> = 1 × 10<sup>−3</sup> m<sup>3</sup>.","ρ = m/V = 2,7 kg ÷ 10<sup>−3</sup> m<sup>3</sup> = 2.700 kg/m<sup>3</sup> (setara aluminium)."]},
+{materi:"Besaran turunan dan massa jenis",level:"Sulit",q:"Balok A bermassa 600 g dengan volume 200 cm<sup>3</sup>. Balok B bermassa 1,2 kg dengan volume 0,0006 m<sup>3</sup>. Kesimpulan yang benar adalah …",
+opt:["Massa jenis A (3.000 kg/m<sup>3</sup>) lebih besar daripada B (2.000 kg/m<sup>3</sup>), walaupun massa A lebih kecil","Massa jenis B lebih besar karena massanya lebih besar","Massa jenis keduanya sama karena terbuat dari bahan sejenis","Massa jenis A = 3 kg/m<sup>3</sup> dan B = 2 kg/m<sup>3</sup>","Massa jenis A = 2.000 kg/m<sup>3</sup> dan B = 3.000 kg/m<sup>3</sup>"],key:0,
+bahas:["ρ<sub>A</sub> = 600 g ÷ 200 cm<sup>3</sup> = 3 g/cm<sup>3</sup> = 3.000 kg/m<sup>3</sup>.","ρ<sub>B</sub> = 1,2 kg ÷ 0,0006 m<sup>3</sup> = 2.000 kg/m<sup>3</sup>.","Massa jenis tidak ditentukan oleh massa saja, tetapi perbandingan massa terhadap volume."]},
+{materi:"Alat ukur dan ketelitian",level:"Sedang",q:"Diameter sebuah kelereng diukur dengan mistar menghasilkan 1,8 cm, sedangkan dengan jangka sorong menghasilkan 1,83 cm. Penjelasan yang paling tepat adalah …",
+opt:["Skala terkecil jangka sorong (0,01 cm) lebih kecil daripada mistar (0,1 cm), sehingga jangka sorong lebih teliti","Mistar lebih teliti karena hasilnya lebih sederhana","Kedua alat sama teliti; perbedaannya karena kelereng memuai","Jangka sorong lebih teliti karena ukurannya lebih besar","Perbedaan terjadi karena satuan yang digunakan berbeda"],key:0,
+bahas:["Nilai skala terkecil (nst): mistar 1 mm = 0,1 cm; jangka sorong 0,1 mm = 0,01 cm.","Makin kecil nst, makin banyak digit yang dapat dibaca → makin teliti.","Itu sebabnya jangka sorong dapat menunjukkan 1,83 cm, sedangkan mistar hanya 1,8 cm."]},
+{materi:"Alat ukur dan ketelitian",level:"Sulit",q:"Seorang siswa ingin mengukur diameter seutas kawat tembaga yang besarnya sekitar 0,8 mm. Alat ukur yang paling tepat dan alasannya adalah …",
+opt:["Mikrometer sekrup, karena ketelitiannya 0,01 mm sehingga cocok untuk benda yang sangat kecil","Mistar, karena paling mudah digunakan","Jangka sorong, karena ketelitiannya 1 mm","Meteran kain, karena dapat melilit kawat","Mistar, asalkan hasilnya ditulis dalam mm"],key:0,
+bahas:["Benda berukuran &lt; 1 mm membutuhkan alat dengan nst jauh lebih kecil dari ukurannya.","Mikrometer sekrup nst-nya 0,01 mm, jangka sorong 0,1 mm, mistar 1 mm.","Mistar tidak dapat membedakan 0,8 mm dengan 1 mm; menulis dalam mm tidak menambah ketelitian."]},
+{materi:"Alat ukur dan ketelitian",level:"Sulit",fig:"sorong",q:"Gambar berikut menunjukkan skala jangka sorong saat mengukur sebuah benda. Garis nonius yang berwarna merah tepat berimpit dengan garis skala utama. Hasil pengukurannya adalah …",
+opt:["2,37 cm","2,30 cm","2,70 cm","3,07 cm","2,47 cm"],key:0,
+bahas:["Skala utama: angka nol nonius berada sedikit setelah 2,3 cm → 2,3 cm.","Garis nonius yang berimpit adalah garis ke-7 → 7 × 0,01 cm = 0,07 cm.","Hasil = 2,3 + 0,07 = 2,37 cm."]},
+{materi:"Angka penting",level:"Sedang",q:"Sebuah kartu memiliki panjang 12,5 cm dan lebar 4,0 cm. Luas kartu sesuai aturan angka penting adalah …",
+opt:["5,0 × 10<sup>1</sup> cm<sup>2</sup>","50,0 cm<sup>2</sup>","50,00 cm<sup>2</sup>","5 × 10<sup>1</sup> cm<sup>2</sup>","49,9 cm<sup>2</sup>"],key:0,
+bahas:["Luas = 12,5 × 4,0 = 50,0 cm<sup>2</sup> (hitungan biasa).","12,5 memiliki 3 AP, 4,0 memiliki 2 AP → hasil perkalian ditulis 2 AP.","50 dengan 2 AP ditulis 5,0 × 10<sup>1</sup> cm<sup>2</sup>."]},
+{materi:"Angka penting",level:"Sulit",q:"Sebuah stiker berbentuk persegi panjang berukuran 2,15 cm × 1,3 cm. Luas stiker sesuai aturan angka penting adalah …",
+opt:["2,8 cm<sup>2</sup>","2,795 cm<sup>2</sup>","2,80 cm<sup>2</sup>","2,79 cm<sup>2</sup>","3 cm<sup>2</sup>"],key:0,
+bahas:["2,15 × 1,3 = 2,795 cm<sup>2</sup>.","2,15 → 3 AP; 1,3 → 2 AP. Hasil mengikuti AP paling sedikit, yaitu 2 AP.","2,795 → 2,8 cm<sup>2</sup>."]},
+{materi:"Dimensi besaran",level:"Sedang",q:"Energi potensial dirumuskan E<sub>p</sub> = m·g·h dan energi kinetik E<sub>k</sub> = ½·m·v<sup>2</sup>. Hasil analisis dimensi yang tepat adalah …",
+opt:["Keduanya berdimensi [M][L]<sup>2</sup>[T]<sup>−2</sup>; angka ½ tidak berdimensi","E<sub>p</sub> berdimensi [M][L][T]<sup>−2</sup>, E<sub>k</sub> berdimensi [M][L]<sup>2</sup>[T]<sup>−2</sup>","Keduanya berdimensi [M][L][T]<sup>−1</sup>","E<sub>k</sub> berdimensi ½[M][L]<sup>2</sup>[T]<sup>−2</sup>","Dimensinya berbeda karena rumusnya berbeda"],key:0,
+bahas:["E<sub>p</sub> = [M] × [L][T]<sup>−2</sup> × [L] = [M][L]<sup>2</sup>[T]<sup>−2</sup>.","E<sub>k</sub> = [M] × ([L][T]<sup>−1</sup>)<sup>2</sup> = [M][L]<sup>2</sup>[T]<sup>−2</sup>; konstanta ½ tidak memiliki dimensi.","Besaran sejenis (energi) selalu berdimensi sama."]},
+{materi:"Dimensi besaran",level:"Sulit",q:"Tekanan didefinisikan sebagai gaya per satuan luas. Dimensi tekanan adalah …",
+opt:["[M][L]<sup>−1</sup>[T]<sup>−2</sup>","[M][L][T]<sup>−2</sup>","[M][L]<sup>2</sup>[T]<sup>−2</sup>","[M][L]<sup>−2</sup>[T]<sup>−2</sup>","[M][L]<sup>3</sup>[T]<sup>−2</sup>"],key:0,
+bahas:["Gaya = [M][L][T]<sup>−2</sup>; luas = [L]<sup>2</sup>.","P = [M][L][T]<sup>−2</sup> ÷ [L]<sup>2</sup> = [M][L]<sup>−1</sup>[T]<sup>−2</sup>."]},
+{materi:"Dimensi besaran",level:"Sulit",q:"Analisis dimensi dapat dipakai untuk memeriksa kebenaran rumus. Rumus berikut yang pasti SALAH secara dimensi adalah … (s = jarak, v = kecepatan, a = percepatan, t = waktu)",
+opt:["s = v·t<sup>2</sup>","s = v<sub>0</sub>·t + ½·a·t<sup>2</sup>","v = v<sub>0</sub> + a·t","v<sup>2</sup> = v<sub>0</sub><sup>2</sup> + 2·a·s","s = v·t"],key:0,
+bahas:["Ruas kiri s = [L].","v·t<sup>2</sup> = [L][T]<sup>−1</sup> × [T]<sup>2</sup> = [L][T] ≠ [L] → salah.","Rumus lain kedua ruasnya berdimensi sama (mis. v<sup>2</sup> dan 2as sama-sama [L]<sup>2</sup>[T]<sup>−2</sup>)."]},
+{materi:"Notasi ilmiah dan awalan satuan",level:"Sedang",q:"Sebuah flashdisk berkapasitas 64 GB. Jika 1 GB = 10<sup>9</sup> byte, kapasitasnya dalam notasi ilmiah adalah …",
+opt:["6,4 × 10<sup>10</sup> byte","6,4 × 10<sup>9</sup> byte","64 × 10<sup>6</sup> byte","6,4 × 10<sup>12</sup> byte","6,4 × 10<sup>7</sup> byte"],key:0,
+bahas:["64 GB = 64 × 10<sup>9</sup> byte.","64 = 6,4 × 10<sup>1</sup> → 6,4 × 10<sup>1</sup> × 10<sup>9</sup> = 6,4 × 10<sup>10</sup> byte."]},
+{materi:"Notasi ilmiah dan awalan satuan",level:"Sulit",q:"Sisa ruang penyimpanan sebuah ponsel 2,5 GB. Setiap video berukuran 750 MB. Jika 1 GB = 1.000 MB, jumlah video utuh maksimal yang dapat disimpan adalah …",
+opt:["3 video","2 video","4 video","33 video","300 video"],key:0,
+bahas:["2,5 GB = 2,5 × 1.000 MB = 2.500 MB.","2.500 ÷ 750 = 3,33.","Video harus utuh → maksimal 3 video."]},
+{materi:"Notasi ilmiah dan awalan satuan",level:"Sedang",q:"Panjang gelombang cahaya hijau sekitar 0,00000055 m. Penulisan dalam notasi ilmiah dan dalam nanometer (1 nm = 10<sup>−9</sup> m) adalah …",
+opt:["5,5 × 10<sup>−7</sup> m = 550 nm","5,5 × 10<sup>−6</sup> m = 5.500 nm","5,5 × 10<sup>−7</sup> m = 55 nm","5,5 × 10<sup>7</sup> m = 550 nm","55 × 10<sup>−8</sup> m = 5,5 nm"],key:0,
+bahas:["0,00000055 → koma digeser 7 tempat ke kanan → 5,5 × 10<sup>−7</sup> m.","Dalam nm: 5,5 × 10<sup>−7</sup> ÷ 10<sup>−9</sup> = 5,5 × 10<sup>2</sup> = 550 nm."]},
+{materi:"Energi terbarukan dan konservasi energi",level:"Sulit",q:"Pernyataan yang paling tepat tentang dampak lingkungan pembangkit listrik energi terbarukan adalah …",
+opt:["Emisinya rendah saat beroperasi, tetapi tetap dapat berdampak, misalnya bendungan PLTA mengubah ekosistem sungai dan panel surya bekas menjadi limbah","Energi terbarukan sama sekali tidak menimbulkan dampak lingkungan","Dampaknya selalu lebih besar daripada PLTU batu bara","PLTS menghasilkan asap ketika mendung","Turbin angin menghasilkan emisi CO<sub>2</sub> paling besar di antara semua pembangkit"],key:0,
+bahas:["Saat beroperasi, PLTS, PLTB, dan PLTA hampir tidak menghasilkan CO<sub>2</sub>.","Namun pembangunan dan akhir masa pakainya tetap berdampak: alih fungsi lahan, bendungan menghambat ikan, limbah panel dan baterai, kebisingan turbin.","Jadi energi terbarukan lebih ramah, tetapi tidak sepenuhnya tanpa dampak."]},
+{materi:"Energi terbarukan dan konservasi energi",level:"Sulit",q:"OSIS ingin membuat program hemat energi di sekolah yang hasilnya dapat diukur. Program yang paling tepat adalah …",
+opt:["Mendata pemakaian listrik, membuat jadwal piket mematikan lampu/AC saat kelas kosong, memaksimalkan cahaya alami, lalu membandingkan tagihan listrik setiap bulan","Memasang poster hemat energi tanpa tindak lanjut","Menyalakan semua lampu sepanjang hari agar siswa nyaman","Mengganti semua AC dengan AC baru tanpa mengecek pemakaian","Melarang siswa memakai listrik sama sekali"],key:0,
+bahas:["Program yang baik memiliki data awal (audit energi), tindakan nyata, dan cara mengukur hasil.","Jadwal piket dan cahaya alami mengurangi pemakaian langsung; tagihan bulanan menjadi indikator keberhasilan.","Poster saja tidak terukur; larangan total tidak realistis."]}
+],
+essay:[
+{materi:"Besaran turunan dan massa jenis",fig:"kubus",q:"Sebuah kubus memiliki panjang rusuk 2,5 m dan massa 1.000 gram. Hitunglah: (a) volume kubus, (b) massa jenis kubus dalam satuan kg/m³.",
+kunci:"(a) V = 15,625 m<sup>3</sup>; (b) ρ = 0,064 kg/m<sup>3</sup>.",
+bahas:["(a) V = s<sup>3</sup> = (2,5 m)<sup>3</sup> = 15,625 m<sup>3</sup>.","(b) m = 1.000 g = 1 kg.","ρ = m/V = 1 kg ÷ 15,625 m<sup>3</sup> = 0,064 kg/m<sup>3</sup>."],
+catatan:"Angka dihitung sesuai soal. Nilai 0,064 kg/m³ lebih kecil dari massa jenis udara, sehingga data soal kemungkinan perlu dicek guru."},
+{materi:"Alat ukur dan ketelitian",q:"Seorang siswa mengukur diameter sebuah kelereng menggunakan mistar biasa dan memperoleh hasil 4,5 cm. Siswa lainnya menggunakan jangka sorong dan memperoleh hasil 4,55 cm. Analisislah: (a) mengapa hasil pengukuran kedua alat berbeda, (b) alat manakah yang lebih teliti, dan (c) mengapa pemilihan alat ukur berpengaruh terhadap hasil pengukuran?",
+kunci:"(a) Nilai skala terkecil berbeda: mistar 0,1 cm, jangka sorong 0,01 cm. (b) Jangka sorong. (c) Ketelitian hasil dibatasi skala terkecil alat; alat yang sesuai ukuran benda memberi hasil lebih teliti dan mendekati nilai sebenarnya.",
+bahas:["(a) Mistar hanya dapat membaca sampai 0,1 cm (4,5 cm), sedangkan jangka sorong sampai 0,01 cm (4,55 cm).","(b) Jangka sorong lebih teliti karena nst-nya lebih kecil.","(c) Jumlah digit pasti dalam hasil ukur bergantung pada alat; untuk benda kecil perlu alat dengan nst kecil agar ketidakpastian kecil."]},
+{materi:"Angka penting",q:"Seorang siswa menghitung luas meja dengan panjang 250,5 cm dan lebar 40,2 cm. tentukan hasil sesuai aturan angka penting ",
+kunci:"1,01 × 10<sup>4</sup> cm<sup>2</sup> (3 angka penting).",
+bahas:["Luas = 250,5 × 40,2 = 10.070,1 cm<sup>2</sup>.","250,5 → 4 AP; 40,2 → 3 AP. Hasil perkalian mengikuti AP paling sedikit, yaitu 3 AP.","10.070,1 → 3 AP → 1,01 × 10<sup>4</sup> cm<sup>2</sup>."]},
+{materi:"Dimensi besaran",q:"Energi potensial didefinisikan sebagai massa x percepatan gravitasi dan ketinggian. tentukan dimensi tekanan. Jelaskan langkahnya.",
+kunci:"Energi potensial: [M][L]<sup>2</sup>[T]<sup>−2</sup>. Tekanan (yang ditanyakan): [M][L]<sup>−1</sup>[T]<sup>−2</sup>.",
+bahas:["Energi potensial E<sub>p</sub> = m·g·h = [M] × [L][T]<sup>−2</sup> × [L] = [M][L]<sup>2</sup>[T]<sup>−2</sup>.","Tekanan P = F/A. Gaya F = m·a = [M][L][T]<sup>−2</sup>; luas A = [L]<sup>2</sup>.","P = [M][L][T]<sup>−2</sup> ÷ [L]<sup>2</sup> = [M][L]<sup>−1</sup>[T]<sup>−2</sup>."],
+catatan:"Kalimat soal mendefinisikan energi potensial tetapi menanyakan dimensi tekanan, sehingga pembahasan memuat keduanya."},
+{materi:"Notasi ilmiah dan awalan satuan",q:"Sebuah hardisk memiliki kapasitas 250 MB. Nyatakan panjang tersebut dalam notasi ilmiah. Kemudian ubahlah ke satuan Giga Byte (GB).",
+kunci:"2,5 × 10<sup>2</sup> MB (= 2,5 × 10<sup>8</sup> byte); 0,25 GB = 2,5 × 10<sup>−1</sup> GB.",
+bahas:["250 MB = 2,5 × 10<sup>2</sup> MB. Karena 1 MB = 10<sup>6</sup> byte, nilainya juga 2,5 × 10<sup>8</sup> byte.","1 GB = 1.000 MB → 250 ÷ 1.000 = 0,25 GB.","Dalam notasi ilmiah: 2,5 × 10<sup>−1</sup> GB."],
+catatan:"Kata “panjang” pada soal maksudnya kapasitas. Jika memakai 1 GB = 1.024 MB, hasilnya ≈ 0,244 GB."},
+{materi:"Angka penting",q:"Sebuah bidang memiliki panjang 1,65 cm dan lebar 1,1 cm. Hitung luas bidang tersebut dan tuliskan hasil sesuai aturan angka penting.",
+kunci:"1,8 cm<sup>2</sup> (2 angka penting).",
+bahas:["Luas = 1,65 × 1,1 = 1,815 cm<sup>2</sup>.","1,65 → 3 AP; 1,1 → 2 AP. Hasil ditulis 2 AP.","1,815 → 1,8 cm<sup>2</sup>."]},
+{materi:"Energi terbarukan dan konservasi energi",q:"Jelaskan apakah energi terbarukan selalu menghasilkan listrik tanpa dampak lingkungan",
+kunci:"Tidak selalu. Emisinya rendah saat beroperasi, tetapi tetap ada dampak: alih fungsi lahan, bendungan PLTA mengganggu ekosistem sungai, turbin angin bising/mengganggu burung, limbah panel surya dan baterai, serta emisi saat produksi alat.",
+bahas:["Kelebihan: tidak membakar bahan bakar fosil sehingga CO<sub>2</sub> dan polusi udara saat operasi sangat kecil.","Dampak tetap ada pada tahap pembangunan, operasi, dan pembuangan (contoh: PLTA, PLTB, PLTS, baterai).","Kesimpulan: energi terbarukan lebih ramah lingkungan, tetapi tidak bebas dampak sehingga tetap perlu perencanaan."]},
+{materi:"Energi terbarukan dan konservasi energi",q:"Jelaskan salah satu program penghematan energi yang bisa dilakukan di sekolah.",
+kunci:"Contoh: program “Kelas Hemat Listrik” — piket mematikan lampu, kipas, AC, dan proyektor saat kelas kosong; memanfaatkan cahaya alami; mengganti lampu ke LED; memantau tagihan listrik bulanan untuk melihat hasil.",
+bahas:["Tentukan tujuan: mengurangi pemakaian listrik sekolah.","Langkah: data pemakaian awal, bentuk tim/piket, buat aturan sederhana (matikan saat tidak dipakai), pasang pengingat.","Evaluasi: bandingkan tagihan listrik sebelum dan sesudah program."]}
+]},
+/* ---------------- KELAS XI · GANJIL · TIPE 1 ---------------- */
+{id:"XI-ganjil-1",kelas:"XI",semester:"Ganjil",tipe:"Tipe 1",durasi:90,
+judul:"Latihan ASAS Fisika Kelas XI",
+stim:{
+balokPG:{teks:"Tiga balok m<sub>1</sub> = 1 kg, m<sub>2</sub> = 2 kg, dan m<sub>3</sub> = 3 kg di atas lantai licin dihubungkan tali dan ditarik gaya F = 12 N pada m<sub>3</sub>. Gunakan g = 10 m/s<sup>2</sup>.",fig:FIG.balok([1,2,3],12)},
+balok:{teks:"Tiga buah balok di atas lantai licin dihubungkan dengan tali dan ditarik horizontal. m<sub>1</sub> = 2 kg, m<sub>2</sub> = 3 kg, m<sub>3</sub> = 5 kg. Gaya Tarik F = 10 N (diterapkan pada m<sub>3</sub>). Jika sistem bergerak dari keadaan diam (v<sub>0</sub> = 0) dan menempuh perpindahan sejauh s = 10 meter, hitunglah:",fig:FIG.balok([2,3,5],10)},
+rodaPG:{teks:"Roda A (R<sub>A</sub> = 5 cm) dan roda B (R<sub>B</sub> = 10 cm) sepusat. Roda B dihubungkan sabuk dengan roda C (R<sub>C</sub> = 4 cm). Roda A berputar dengan frekuensi 6 Hz.",fig:FIG.roda(5,10,4)},
+roda:{teks:"Tiga buah roda (Roda A, Roda B, dan Roda C) saling dihubungkan seperti pada sistem mekanik:Roda A dan Roda B sepusat (menempel pada poros yang sama).Roda B dihubungkan dengan Roda C menggunakan sebuah tali/sabuk melingkar.Diketahui ukuran jari-jari masing-masing roda adalah: R<sub>A</sub> = 4 cm = 0,04 m, R<sub>B</sub> = 6 cm = 0,06 m, R<sub>C</sub> = 2 cm = 0,02 m. Jika Roda A berputar dengan frekuensi f<sub>A</sub> = 10 Hz, tentukanlah:",fig:FIG.roda(4,6,2)}
+},
+pg:[
+{materi:"Dinamika sistem benda bertali",level:"Sedang",stim:"balokPG",q:"Percepatan sistem tersebut adalah …",
+opt:["2 m/s<sup>2</sup>","1 m/s<sup>2</sup>","4 m/s<sup>2</sup>","6 m/s<sup>2</sup>","12 m/s<sup>2</sup>"],key:0,
+bahas:["Ketiga balok bergerak bersama: Σm = 1 + 2 + 3 = 6 kg.","Lantai licin, gaya luar hanya F: a = F/Σm = 12/6 = 2 m/s<sup>2</sup>."]},
+{materi:"Dinamika sistem benda bertali",level:"Sulit",stim:"balokPG",q:"Besar tegangan tali T<sub>1</sub> (antara m<sub>1</sub> dan m<sub>2</sub>) dan T<sub>2</sub> (antara m<sub>2</sub> dan m<sub>3</sub>) adalah …",
+opt:["T<sub>1</sub> = 2 N dan T<sub>2</sub> = 6 N","T<sub>1</sub> = 6 N dan T<sub>2</sub> = 2 N","T<sub>1</sub> = 4 N dan T<sub>2</sub> = 10 N","T<sub>1</sub> = T<sub>2</sub> = 12 N","T<sub>1</sub> = 2 N dan T<sub>2</sub> = 4 N"],key:0,
+bahas:["a = 2 m/s<sup>2</sup>.","T<sub>1</sub> hanya menarik m<sub>1</sub>: T<sub>1</sub> = m<sub>1</sub>·a = 1 × 2 = 2 N.","T<sub>2</sub> menarik m<sub>1</sub> + m<sub>2</sub>: T<sub>2</sub> = (1 + 2) × 2 = 6 N."]},
+{materi:"Dinamika sistem benda bertali",level:"Sulit",stim:"balok",q:"Pada sistem balok 2 kg, 3 kg, 5 kg tersebut, gaya 10 N dipindahkan sehingga menarik m<sub>1</sub> ke arah kiri. Tegangan tali antara m<sub>1</sub> dan m<sub>2</sub> menjadi …",
+opt:["8 N","2 N","5 N","10 N","3 N"],key:0,
+bahas:["Percepatan tetap: a = 10 ÷ (2 + 3 + 5) = 1 m/s<sup>2</sup>.","Sekarang tali m<sub>1</sub>–m<sub>2</sub> harus menarik m<sub>2</sub> dan m<sub>3</sub>.","T = (m<sub>2</sub> + m<sub>3</sub>)·a = (3 + 5) × 1 = 8 N (sebelumnya hanya 2 N)."]},
+{materi:"Dinamika sistem benda bertali",level:"Sulit",stim:"balok",q:"Jika gaya tarik F terus diperbesar, tali yang paling mungkin putus lebih dulu adalah …",
+opt:["Tali T<sub>2</sub>, karena tali yang paling dekat dengan gaya tarik harus mempercepat massa paling banyak","Tali T<sub>1</sub>, karena paling jauh dari gaya tarik","Keduanya putus bersamaan karena tegangannya sama","Tali T<sub>1</sub>, karena m<sub>1</sub> paling ringan","Tidak ada yang putus karena lantai licin"],key:0,
+bahas:["T<sub>1</sub> = m<sub>1</sub>·a = 2a, sedangkan T<sub>2</sub> = (m<sub>1</sub> + m<sub>2</sub>)·a = 5a.","T<sub>2</sub> selalu 2,5 kali T<sub>1</sub>, sehingga T<sub>2</sub> lebih dulu mencapai batas kekuatan tali."]},
+{materi:"Dinamika sistem benda bertali",level:"Sulit",stim:"balok",q:"Seandainya lantai kasar dengan koefisien gesek kinetis 0,1 untuk setiap balok dan gaya tarik diperbesar menjadi 20 N, percepatan sistem menjadi … (g = 10 m/s<sup>2</sup>)",
+opt:["1 m/s<sup>2</sup>","2 m/s<sup>2</sup>","3 m/s<sup>2</sup>","0,5 m/s<sup>2</sup>","0 m/s<sup>2</sup>"],key:0,
+bahas:["Gaya gesek total: f = μ·Σm·g = 0,1 × 10 × 10 = 10 N.","Gaya total: ΣF = 20 − 10 = 10 N.","a = ΣF/Σm = 10/10 = 1 m/s<sup>2</sup>."]},
+{materi:"Usaha dan energi",level:"Sedang",q:"Sebuah koper ditarik dengan gaya 20 N yang membentuk sudut 60° terhadap lantai sehingga berpindah 5 m mendatar. Usaha yang dilakukan gaya tarik adalah …",
+opt:["50 J","100 J","86,6 J","25 J","4 J"],key:0,
+bahas:["W = F·s·cos θ.","W = 20 × 5 × cos 60° = 100 × 0,5 = 50 J.","Hanya komponen gaya searah perpindahan yang melakukan usaha."]},
+{materi:"Usaha dan energi",level:"Sulit",q:"Sebuah troli bermassa 4 kg mula-mula diam, lalu ditarik gaya mendatar 8 N di lantai licin sejauh 9 m. Kecepatan akhir troli adalah …",
+opt:["6 m/s","3 m/s","18 m/s","36 m/s","4,5 m/s"],key:0,
+bahas:["Usaha = perubahan energi kinetik: W = F·s = 8 × 9 = 72 J.","E<sub>k</sub> akhir = 72 J (karena v<sub>0</sub> = 0).","½ × 4 × v<sup>2</sup> = 72 → v<sup>2</sup> = 36 → v = 6 m/s."]},
+{materi:"Usaha dan energi",level:"Sulit",stim:"balok",q:"Setelah sistem menempuh 10 m dari keadaan diam, energi kinetik balok m<sub>2</sub> (3 kg) adalah …",
+opt:["30 J","20 J","50 J","100 J","10 J"],key:0,
+bahas:["a = 1 m/s<sup>2</sup>, v<sup>2</sup> = 2·a·s = 2 × 1 × 10 = 20 m<sup>2</sup>/s<sup>2</sup>.","E<sub>k2</sub> = ½ × 3 × 20 = 30 J.","Cek: E<sub>k1</sub> + E<sub>k2</sub> + E<sub>k3</sub> = 20 + 30 + 50 = 100 J = usaha F."]},
+{materi:"Usaha dan energi",level:"Sulit",stim:"balok",q:"Usaha yang dilakukan tegangan tali T<sub>1</sub> pada balok m<sub>1</sub> selama sistem berpindah 10 m adalah …",
+opt:["20 J","2 J","50 J","100 J","10 J"],key:0,
+bahas:["T<sub>1</sub> = m<sub>1</sub>·a = 2 × 1 = 2 N.","W = T<sub>1</sub>·s = 2 × 10 = 20 J.","Sesuai teorema usaha–energi: sama dengan E<sub>k</sub> m<sub>1</sub> = ½ × 2 × 20 = 20 J."]},
+{materi:"Usaha dan energi",level:"Sulit",stim:"balok",q:"Daya rata-rata gaya F selama sistem menempuh 10 m dari keadaan diam mendekati …",
+opt:["22 W","10 W","100 W","45 W","50 W"],key:0,
+bahas:["s = ½·a·t<sup>2</sup> → 10 = ½ × 1 × t<sup>2</sup> → t = √20 ≈ 4,47 s.","W = F·s = 10 × 10 = 100 J.","P = W/t = 100 ÷ 4,47 ≈ 22,4 W ≈ 22 W."]},
+{materi:"Gerak melingkar dan hubungan roda",level:"Sedang",q:"Pernyataan yang benar tentang hubungan roda-roda adalah …",
+opt:["Roda sepusat memiliki kecepatan sudut sama; roda yang dihubungkan sabuk memiliki kecepatan linear tepi sama","Roda sepusat memiliki kecepatan linear sama; roda bersabuk memiliki kecepatan sudut sama","Semua roda yang terhubung selalu memiliki frekuensi sama","Roda bersabuk memiliki jari-jari sama","Roda sepusat memiliki periode berbeda"],key:0,
+bahas:["Roda sepusat berputar pada poros yang sama → ω sama (dan f, T sama).","Roda bersabuk/bersinggungan: sabuk bergerak dengan kelajuan sama di tepi kedua roda → v sama."]},
+{materi:"Gerak melingkar dan hubungan roda",level:"Sulit",stim:"rodaPG",q:"Frekuensi putaran roda C adalah …",
+opt:["15 Hz","6 Hz","2,4 Hz","12 Hz","30 Hz"],key:0,
+bahas:["A–B sepusat: f<sub>B</sub> = f<sub>A</sub> = 6 Hz.","B–C bersabuk: v<sub>B</sub> = v<sub>C</sub> → f<sub>B</sub>·R<sub>B</sub> = f<sub>C</sub>·R<sub>C</sub>.","f<sub>C</sub> = 6 × 10 ÷ 4 = 15 Hz."]},
+{materi:"Gerak melingkar dan hubungan roda",level:"Sulit",stim:"rodaPG",q:"Perbandingan kecepatan linear titik di tepi roda A dan tepi roda B (v<sub>A</sub> : v<sub>B</sub>) adalah …",
+opt:["1 : 2","2 : 1","1 : 1","5 : 4","4 : 5"],key:0,
+bahas:["A dan B sepusat → ω sama.","v = ω·R → v<sub>A</sub> : v<sub>B</sub> = R<sub>A</sub> : R<sub>B</sub> = 5 : 10 = 1 : 2."]},
+{materi:"Gerak melingkar dan hubungan roda",level:"Sulit",q:"Pada sistem roda A–B sepusat dan B–C bersabuk, seorang siswa ingin roda C berputar lebih cepat tanpa mengubah frekuensi roda A. Modifikasi yang tepat adalah …",
+opt:["Memperbesar jari-jari roda B atau memperkecil jari-jari roda C","Memperbesar jari-jari roda A","Memperkecil jari-jari roda B","Memperbesar jari-jari roda C","Mengganti sabuk dengan sabuk yang lebih panjang"],key:0,
+bahas:["f<sub>C</sub> = f<sub>B</sub>·R<sub>B</sub>/R<sub>C</sub> dan f<sub>B</sub> = f<sub>A</sub>.","f<sub>C</sub> naik jika R<sub>B</sub> diperbesar atau R<sub>C</sub> diperkecil.","R<sub>A</sub> tidak memengaruhi f<sub>C</sub> karena A hanya menentukan ω poros."]},
+{materi:"Gerak melingkar dan hubungan roda",level:"Sulit",stim:"rodaPG",q:"Banyak putaran roda C dalam waktu 2 sekon adalah …",
+opt:["30 putaran","15 putaran","12 putaran","60 putaran","24 putaran"],key:0,
+bahas:["Dari soal sebelumnya f<sub>C</sub> = 6 × 10 ÷ 4 = 15 Hz (15 putaran tiap sekon).","n = f·t = 15 × 2 = 30 putaran."]}
+],
+essay:[
+{materi:"Dinamika sistem benda bertali",stim:"balok",q:"Besar tegangan tali pertama (T<sub>1</sub>)",kunci:"T<sub>1</sub> = 2 N",
+bahas:["Percepatan sistem: a = F/Σm = 10 ÷ (2 + 3 + 5) = 1 m/s<sup>2</sup>.","T<sub>1</sub> (antara m<sub>1</sub> dan m<sub>2</sub>) hanya mempercepat m<sub>1</sub>.","T<sub>1</sub> = m<sub>1</sub>·a = 2 × 1 = 2 N."]},
+{materi:"Dinamika sistem benda bertali",stim:"balok",q:"Besar tegangan tali pertama kedua (T<sub>2</sub>)",kunci:"T<sub>2</sub> = 5 N",
+bahas:["T<sub>2</sub> (antara m<sub>2</sub> dan m<sub>3</sub>) mempercepat m<sub>1</sub> dan m<sub>2</sub>.","T<sub>2</sub> = (m<sub>1</sub> + m<sub>2</sub>)·a = (2 + 3) × 1 = 5 N.","Cek pada m<sub>3</sub>: F − T<sub>2</sub> = m<sub>3</sub>·a → 10 − 5 = 5 × 1 ✔."]},
+{materi:"Usaha dan energi",stim:"balok",q:"Usaha yang dilakukan oleh gaya tarik F",kunci:"W = 100 J",
+bahas:["Gaya searah perpindahan (θ = 0°).","W = F·s = 10 × 10 = 100 J."]},
+{materi:"Usaha dan energi",stim:"balok",q:"Kecepatan akhir sistem (v<sub>t</sub> = )",kunci:"v<sub>t</sub> = √20 = 2√5 ≈ 4,47 m/s",
+bahas:["v<sub>t</sub><sup>2</sup> = v<sub>0</sub><sup>2</sup> + 2·a·s = 0 + 2 × 1 × 10 = 20.","v<sub>t</sub> = √20 = 2√5 ≈ 4,47 m/s."]},
+{materi:"Usaha dan energi",stim:"balok",q:"Energi Kinetik total (Ek) setelah menempuh jarak 10 meter.",kunci:"E<sub>k</sub> = 100 J",
+bahas:["E<sub>k</sub> = ½·Σm·v<sub>t</sub><sup>2</sup> = ½ × 10 × 20 = 100 J.","Cek teorema usaha–energi: W = ΔE<sub>k</sub> = 100 J − 0 ✔."]},
+{materi:"Gerak melingkar dan hubungan roda",stim:"roda",q:"Kecepatan sudut Roda A",kunci:"ω<sub>A</sub> = 20π rad/s ≈ 62,8 rad/s",
+bahas:["ω = 2π·f.","ω<sub>A</sub> = 2π × 10 = 20π rad/s ≈ 62,8 rad/s."]},
+{materi:"Gerak melingkar dan hubungan roda",stim:"roda",q:"Kecepatan sudut Roda B",kunci:"ω<sub>B</sub> = 20π rad/s ≈ 62,8 rad/s",
+bahas:["A dan B sepusat → ω<sub>B</sub> = ω<sub>A</sub>.","ω<sub>B</sub> = 20π rad/s ≈ 62,8 rad/s."]},
+{materi:"Gerak melingkar dan hubungan roda",stim:"roda",q:"Kecepatan linear pada tepi Roda B",kunci:"v<sub>B</sub> = 1,2π m/s ≈ 3,77 m/s",
+bahas:["v<sub>B</sub> = ω<sub>B</sub>·R<sub>B</sub>.","v<sub>B</sub> = 20π × 0,06 = 1,2π m/s ≈ 3,77 m/s."],
+catatan:"Pada gambar di file asli tertulis R<sub>B</sub> = 4 cm, sedangkan teks soal menyebut 6 cm. Pembahasan memakai teks soal (6 cm)."},
+{materi:"Gerak melingkar dan hubungan roda",stim:"roda",q:"Kecepatan sudut Roda C",kunci:"ω<sub>C</sub> = 60π rad/s ≈ 188,5 rad/s",
+bahas:["B dan C dihubungkan sabuk → v<sub>C</sub> = v<sub>B</sub> = 1,2π m/s.","ω<sub>C</sub> = v<sub>C</sub>/R<sub>C</sub> = 1,2π ÷ 0,02 = 60π rad/s ≈ 188,5 rad/s."]},
+{materi:"Gerak melingkar dan hubungan roda",stim:"roda",q:"Frekuensi putaran Roda C",kunci:"f<sub>C</sub> = 30 Hz",
+bahas:["f<sub>C</sub> = ω<sub>C</sub>/2π = 60π ÷ 2π = 30 Hz.","Cara cepat: f<sub>C</sub> = f<sub>A</sub>·R<sub>B</sub>/R<sub>C</sub> = 10 × 6 ÷ 2 = 30 Hz."]}
+]}
+];
+</script>
+
+<!-- ===================== APLIKASI ===================== -->
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app'), L='ABCDE';
+const KEY='asasFisika.riwayat';
+let S={kelas:null,sem:null,tipe:null}, X=null, tick=null;
+
+/* --- tema --- */
+const root=document.documentElement;
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+const th=load('asasFisika.tema',null); if(th)root.dataset.theme=th;
+$('#theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+ root.dataset.theme=dark?'light':'dark';store('asasFisika.tema',root.dataset.theme)};
+
+const uniq=a=>[...new Set(a)];
+const pkg=()=>BANK.find(p=>p.kelas===S.kelas&&p.semester===S.sem&&p.tipe===S.tipe);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mm=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function view(h,nav=false){app.innerHTML=`<div class="screen">${h}</div>`;$('#nav').classList.toggle('hide',!nav);scrollTo(0,0)}
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* --- 1. pilih kelas, semester, tipe --- */
+function home(){
+ stopTimer();$('#timer').classList.add('hide');$('#ttl').textContent='ASAS Fisika · SMAN 2 Indramayu';
+ const kel=uniq(BANK.map(p=>p.kelas));
+ const sems=uniq(BANK.filter(p=>p.kelas===S.kelas).map(p=>p.semester));
+ if(!sems.includes(S.sem))S.sem=sems.length===1?sems[0]:null;
+ const tps2=uniq(BANK.filter(p=>p.kelas===S.kelas&&p.semester===S.sem).map(p=>p.tipe));
+ if(!tps2.includes(S.tipe))S.tipe=tps2.length===1?tps2[0]:null;
+ const chip=(g,v,on)=>`<button class="chip" data-g="${g}" data-v="${v}" aria-pressed="${on}">${g==='kelas'?'Kelas ':''}${v}</button>`;
+ const hist=load(KEY,[]);
+ view(`<h1>Latihan ASAS Fisika</h1><p style="color:var(--muted);margin:0">SMAN 2 Indramayu · pilih paket latihanmu.</p>
+ <div class="sheet"><div class="lbl" style="margin-top:0">Kelas</div><div class="chips">${kel.map(k=>chip('kelas',k,S.kelas===k)).join('')}</div>
+ <div class="lbl">Semester</div><div class="chips">${S.kelas?sems.map(s=>chip('sem',s,S.sem===s)).join(''):'<span class="tag g">Pilih kelas dulu</span>'}</div>
+ <div class="lbl">Tipe soal</div><div class="chips">${S.sem?tps2.map(t=>chip('tipe',t,S.tipe===t)).join(''):'<span class="tag g">Pilih semester dulu</span>'}</div>
+ <div class="actions"><button class="btn pri" id="go" ${pkg()?'':'disabled'}>Lihat ringkasan paket</button></div></div>
+ <div class="card"><h3>Riwayat nilai di perangkat ini</h3>${hist.length?`<table class="hist">${hist.slice(-8).reverse().map(h=>`<tr><td>${esc(h.judul)}<br><small style="color:var(--muted)">${esc(h.waktu)}</small></td><td>${esc(h.nilai)}</td></tr>`).join('')}</table><div class="actions"><button class="btn ghost" id="clr">Hapus riwayat</button></div>`:'<p style="color:var(--muted);margin:0">Belum ada riwayat. Nilai tersimpan otomatis setelah kamu selesai mengerjakan.</p>'}</div>`);
+ app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;
+  if(g==='kelas'){S.kelas=v;S.sem=null;S.tipe=null}else if(g==='sem'){S.sem=v;S.tipe=null}else S.tipe=v;home()});
+ const go=$('#go');if(go)go.onclick=summary;
+ const c=$('#clr');if(c)c.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}home()};
+}
+
+/* --- 2. ringkasan --- */
+function summary(){
+ const p=pkg(); const mats=uniq([...p.pg,...p.essay].map(q=>q.materi));
+ view(`<button class="btn ghost" id="back">‹ Ganti paket</button>
+ <h1 style="margin-top:14px">${esc(p.judul)}</h1>
+ <div class="meta"><span class="tag">Kelas ${p.kelas}</span><span class="tag">Semester ${p.semester}</span><span class="tag">${p.tipe}</span></div>
+ <div class="stats"><div class="stat"><b>${p.pg.length}</b><span>Pilihan ganda (HOTS)</span></div><div class="stat"><b>${p.essay.length}</b><span>Essay</span></div><div class="stat"><b>${p.durasi}</b><span>menit</span></div></div>
+ <div class="card"><h3>Materi</h3><ul class="mat">${mats.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>
+ <div class="note">Nilai 0–100 dihitung dari pilihan ganda. Essay dinilai mandiri dengan mencocokkan kunci dan pembahasan di mode tinjau. Waktu habis = jawaban dikumpulkan otomatis.</div>
+ <div class="actions"><button class="btn pri" id="start">Mulai mengerjakan</button></div>`);
+ $('#back').onclick=home;$('#start').onclick=()=>start(false);
+}
+
+/* --- 3. mengerjakan --- */
+function start(acak){
+ const p=pkg();
+ const pgIdx=p.pg.map((_,i)=>i), order=(acak?shuffle(pgIdx):pgIdx).map(i=>({t:'pg',i})).concat(p.essay.map((_,i)=>({t:'es',i})));
+ X={p,order,cur:0,ans:{},opt:{},left:p.durasi*60,done:false,self:{}};
+ p.pg.forEach((q,i)=>X.opt[i]=shuffle(q.opt.map((_,k)=>k)));
+ $('#timer').classList.remove('hide');$('#ttl').textContent=`Kelas ${p.kelas} · ${p.tipe}`;
+ stopTimer();tick=setInterval(()=>{X.left--;$('#timer').textContent=mm(Math.max(0,X.left));if(X.left<=0){finish()}},1000);
+ $('#timer').textContent=mm(X.left);show();
+}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}}
+const key=o=>o.t+o.i;
+const answered=o=>o.t==='pg'?X.ans[key(o)]!==undefined:!!(X.ans[key(o)]||'').trim();
+function stimHTML(id){if(!id)return '';const s=X.p.stim[id];return `<div class="stim">${s.teks}${s.fig?`<div class="fig">${s.fig}</div>`:''}</div>`}
+function figHTML(f){if(!f)return '';const v=typeof FIG[f]==='function'?FIG[f]():FIG[f];return `<div class="fig">${v}</div>`}
+function show(){
+ const o=X.order[X.cur],n=X.order.length,pgN=X.p.pg.length;
+ const q=o.t==='pg'?X.p.pg[o.i]:X.p.essay[o.i];
+ const no=X.cur+1, lab=o.t==='pg'?`PG ${no}`:`Essay ${no-pgN}`;
+ let body='';
+ if(o.t==='pg'){const sel=X.ans[key(o)];
+  body=`<div class="opts" role="radiogroup">${X.opt[o.i].map((k,d)=>`<button class="opt" role="radio" aria-checked="${sel===k}" data-k="${k}"><span class="b">${L[d]}</span><span>${q.opt[k]}</span></button>`).join('')}</div>`}
+ else body=`<label class="lbl" for="ta">Tulis jawabanmu (langkah dan hasil):</label><textarea id="ta" placeholder="Tuliskan diketahui, ditanya, rumus, dan hasil…">${esc(X.ans[key(o)]||'')}</textarea>`;
+ const left=X.order.filter(x=>!answered(x)).length;
+ view(`<div class="legend"><span><i></i>Belum dijawab</span><span><i class="d"></i>Sudah dijawab</span><span>${left} soal belum dijawab</span></div>
+ <div class="grid" aria-label="Penanda soal">${X.order.map((x,j)=>`<button class="cell ${answered(x)?'done':''} ${j===X.cur?'cur':''}" data-j="${j}" aria-label="Soal ${j+1}${answered(x)?' sudah dijawab':' belum dijawab'}">${j+1}</button>`).join('')}</div>
+ <div class="sheet"><div class="meta"><span class="tag">${lab}</span><span class="tag g">${esc(q.materi)}</span>${q.level?`<span class="tag g">${q.level}</span>`:''}</div>
+ ${stimHTML(q.stim)}${figHTML(q.fig)}<div class="q">${q.q}</div>${body}</div>
+ <div class="actions"><button class="btn" id="fin">Selesai &amp; kumpulkan</button></div>`,true);
+ $('#pos').textContent=`${no}/${n}`;$('#prev').disabled=X.cur===0;
+ $('#next').textContent=X.cur===n-1?'Selesai ›':'Berikutnya ›';
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{X.ans[key(o)]=+b.dataset.k;show()});
+ app.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{X.cur=+b.dataset.j;show()});
+ const ta=$('#ta');if(ta)ta.oninput=()=>{X.ans[key(o)]=ta.value;const c=app.querySelector(`.cell[data-j="${X.cur}"]`);c.classList.toggle('done',!!ta.value.trim())};
+ $('#fin').onclick=askFinish;
+}
+$('#prev').onclick=()=>{if(X&&!X.done&&X.cur>0){X.cur--;show()}};
+$('#next').onclick=()=>{if(!X||X.done)return;if(X.cur<X.order.length-1){X.cur++;show()}else askFinish()};
+function askFinish(){
+ const left=X.order.filter(x=>!answered(x)).length;
+ modal(`<h3>Kumpulkan jawaban?</h3><p>${left?`Masih ada <b>${left}</b> soal yang belum dijawab.`:'Semua soal sudah dijawab.'} Sisa waktu ${mm(X.left)}.</p>
+ <div class="actions"><button class="btn ghost" id="mno">Periksa lagi</button><button class="btn pri" id="myes">Kumpulkan</button></div>`);
+ $('#mno').onclick=closeModal;$('#myes').onclick=()=>{closeModal();finish()};
+}
+
+/* --- 4. hasil --- */
+function finish(){
+ if(X.done)return;X.done=true;stopTimer();
+ const p=X.p;let b=0,s=0,k=0;const per={};
+ p.pg.forEach((q,i)=>{const a=X.ans['pg'+i];per[q.materi]=per[q.materi]||{b:0,n:0};per[q.materi].n++;
+  if(a===undefined)k++;else if(a===q.key){b++;per[q.materi].b++}else s++});
+ const nilai=Math.round(b/p.pg.length*100);
+ const esDone=p.essay.filter((_,i)=>(X.ans['es'+i]||'').trim()).length;
+ X.res={b,s,k,nilai,per,esDone};
+ const hist=load(KEY,[]);hist.push({judul:`Kelas ${p.kelas} ${p.semester} ${p.tipe}`,nilai,waktu:new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})});
+ X.saved=store(KEY,hist.slice(-30));
+ result();
+}
+function result(){
+ const r=X.res,p=X.p,C=2*Math.PI*52,col=r.nilai>=75?'var(--ok)':'var(--red)';
+ $('#timer').classList.add('hide');
+ view(`<h1>Hasil latihan</h1><div class="meta"><span class="tag">Kelas ${p.kelas} · ${p.semester} · ${p.tipe}</span></div>
+ <div class="score"><svg class="ring" viewBox="0 0 132 132" role="img" aria-label="Nilai ${r.nilai}"><circle cx="66" cy="66" r="52" fill="none" stroke="var(--redsoft)" stroke-width="14"/>
+ <circle cx="66" cy="66" r="52" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*r.nilai/100} ${C}" transform="rotate(-90 66 66)"/>
+ <text x="66" y="72" text-anchor="middle" font-size="34" font-weight="800">${r.nilai}</text><text x="66" y="94" text-anchor="middle" font-size="12">dari 100</text></svg>
+ <p style="margin:0">${r.nilai>=75?'Bagus! Pertahankan, lalu cek pembahasan untuk soal yang masih salah.':'Masih bisa ditingkatkan. Pelajari pembahasan soal yang salah dan kosong, lalu coba lagi.'}</p></div>
+ <div class="stats"><div class="stat"><b style="color:var(--ok)">${r.b}</b><span>Benar</span></div><div class="stat"><b style="color:var(--red)">${r.s}</b><span>Salah</span></div><div class="stat"><b>${r.k}</b><span>Kosong</span></div></div>
+ <div class="card"><h3>Nilai per materi (PG)</h3>${Object.entries(r.per).map(([m,v])=>{const pc=Math.round(v.b/v.n*100);return `<div class="row"><span>${esc(m)}</span><span>${v.b}/${v.n} · ${pc}</span></div><div class="bar"><i style="width:${pc}%"></i></div>`}).join('')}</div>
+ <div class="card"><h3>Essay</h3><p style="margin:0">${r.esDone} dari ${p.essay.length} essay kamu jawab. Cocokkan dengan kunci di mode tinjau.</p></div>
+ ${X.saved?'':'<p class="err">Riwayat nilai tidak dapat disimpan di perangkat ini (penyimpanan browser penuh atau diblokir). Nilaimu tetap tampil di sini.</p>'}
+ <div class="actions"><button class="btn pri" id="rev">Tinjau pembahasan</button><button class="btn" id="again">Ulangi (soal &amp; opsi diacak)</button><button class="btn ghost" id="home">Ganti paket</button></div>`);
+ $('#rev').onclick=()=>review('semua');$('#again').onclick=()=>start(true);$('#home').onclick=home;
+}
+
+/* --- 5. tinjau --- */
+function review(f){
+ const p=X.p;const items=X.order.map((o,j)=>({o,j}));
+ const st=o=>{if(o.t==='es')return answered(o)?'es':'kosong';const a=X.ans[key(o)];return a===undefined?'kosong':a===p.pg[o.i].key?'benar':'salah'};
+ const list=items.filter(({o})=>f==='semua'||st(o)===f||(f==='essay'&&o.t==='es'));
+ const cnt=g=>items.filter(({o})=>g==='essay'?o.t==='es':st(o)===g).length;
+ const fb=(g,t)=>`<button class="chip" data-f="${g}" aria-pressed="${f===g}">${t}${g!=='semua'?` (${cnt(g)})`:''}</button>`;
+ view(`<button class="btn ghost" id="back">‹ Kembali ke hasil</button><h1 style="margin-top:14px">Tinjau pembahasan</h1>
+ <div class="chips">${fb('semua','Semua')}${fb('salah','Salah')}${fb('kosong','Kosong')}${fb('essay','Essay')}</div>
+ ${list.length?list.map(({o,j})=>{
+  const q=o.t==='pg'?p.pg[o.i]:p.essay[o.i];const s=st(o);
+  let h=`<div class="sheet"><div class="meta"><span class="tag">${o.t==='pg'?'PG':'Essay'} ${j+1}</span><span class="tag g">${esc(q.materi)}</span>${q.level?`<span class="tag g">${q.level}</span>`:''}</div>${stimHTML(q.stim)}${figHTML(q.fig)}<div class="q">${q.q}</div>`;
+  if(o.t==='pg'){const a=X.ans[key(o)],ord=X.opt[o.i];
+   h+=`<div class="opts">${ord.map((k,d)=>`<div class="opt ${k===q.key?'ok':k===a?'no':''}"><span class="b">${L[d]}</span><span>${q.opt[k]}</span></div>`).join('')}</div>`;
+   h+=`<div class="ans ${s==='benar'?'ok':s==='salah'?'no':'em'}">Jawabanmu: <b>${a===undefined?'kosong':L[ord.indexOf(a)]}</b> · Kunci: <b>${L[ord.indexOf(q.key)]}</b> · ${s==='benar'?'Benar':s==='salah'?'Salah':'Tidak dijawab'}</div>`}
+  else{const a=(X.ans[key(o)]||'').trim();
+   h+=`<div class="ans ${a?'':'em'}">Jawabanmu: ${a?esc(a).replace(/\n/g,'<br>'):'<b>kosong</b>'}</div><div class="ans ok"><b>Kunci:</b> ${q.kunci}</div>`}
+  h+=`<h3 style="margin-top:12px">Pembahasan</h3><ol class="steps">${q.bahas.map(x=>`<li>${x}</li>`).join('')}</ol>${q.catatan?`<div class="note"><b>Catatan:</b> ${q.catatan}</div>`:''}</div>`;
+  return h}).join(''):'<p class="card">Tidak ada soal pada filter ini.</p>'}
+ <div class="actions"><button class="btn" id="again">Ulangi (soal &amp; opsi diacak)</button></div>`);
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>review(b.dataset.f));
+ $('#back').onclick=result;$('#again').onclick=()=>start(true);
+}
+
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+document.addEventListener('keydown',e=>{if(!X||X.done||e.target.tagName==='TEXTAREA'||$('#nav').classList.contains('hide'))return;
+ if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+home();
+}
+</script>
+</body>
+</html>
